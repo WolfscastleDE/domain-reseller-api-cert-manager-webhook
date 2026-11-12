@@ -1,0 +1,6 @@
+{
+  "apiKeySecretRef": {
+    "name": "domain-reseller-api",
+    "key": "api-key"
+  }
+}

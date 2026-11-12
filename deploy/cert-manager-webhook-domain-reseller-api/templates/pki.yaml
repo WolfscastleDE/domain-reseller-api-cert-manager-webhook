@@ -1,0 +1,54 @@
+# Self-signed CA and serving certificate for the webhook's TLS endpoint,
+# issued by cert-manager itself; the CA is injected into the APIService.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: {{ include "drapi-webhook.selfSignedIssuer" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "drapi-webhook.labels" . | nindent 4 }}
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ include "drapi-webhook.rootCACertificate" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "drapi-webhook.labels" . | nindent 4 }}
+spec:
+  secretName: {{ include "drapi-webhook.rootCACertificate" . }}
+  duration: 43800h # 5y
+  issuerRef:
+    name: {{ include "drapi-webhook.selfSignedIssuer" . }}
+  commonName: "ca.{{ include "drapi-webhook.fullname" . }}.cert-manager"
+  isCA: true
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: {{ include "drapi-webhook.rootCAIssuer" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "drapi-webhook.labels" . | nindent 4 }}
+spec:
+  ca:
+    secretName: {{ include "drapi-webhook.rootCACertificate" . }}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ include "drapi-webhook.servingCertificate" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "drapi-webhook.labels" . | nindent 4 }}
+spec:
+  secretName: {{ include "drapi-webhook.servingCertificate" . }}
+  duration: 8760h # 1y
+  issuerRef:
+    name: {{ include "drapi-webhook.rootCAIssuer" . }}
+  dnsNames:
+    - {{ include "drapi-webhook.fullname" . }}
+    - {{ include "drapi-webhook.fullname" . }}.{{ .Release.Namespace }}
+    - {{ include "drapi-webhook.fullname" . }}.{{ .Release.Namespace }}.svc

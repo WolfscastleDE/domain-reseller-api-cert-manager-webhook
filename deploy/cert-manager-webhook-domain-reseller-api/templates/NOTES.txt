@@ -1,0 +1,20 @@
+The Domain Reseller API DNS-01 webhook is installed (group {{ .Values.groupName }}).
+
+1. Store your API key (scope "dns:write" is enough):
+
+   kubectl -n {{ .Values.certManager.namespace }} create secret generic domain-reseller-api \
+     --from-literal=api-key=drapi_xxx
+
+2. Reference the solver in a ClusterIssuer:
+
+   solvers:
+     - dns01:
+         webhook:
+           groupName: {{ .Values.groupName }}
+           solverName: domain-reseller-api
+           config:
+             apiKeySecretRef:
+               name: domain-reseller-api
+               key: api-key
+
+Docs: https://github.com/WolfcastleDE/domain-reseller-api-cert-manager-webhook

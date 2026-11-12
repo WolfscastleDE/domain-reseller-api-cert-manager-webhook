@@ -1,0 +1,131 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ include "drapi-webhook.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "drapi-webhook.labels" . | nindent 4 }}
+---
+# Read the extension-apiserver-authentication ConfigMap (client CA of the API server).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "drapi-webhook.fullname" . }}:webhook-authentication-reader
+  namespace: kube-system
+  labels:
+    {{- include "drapi-webhook.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: extension-apiserver-authentication-reader
+subjects:
+  - apiGroup: ""
+    kind: ServiceAccount
+    name: {{ include "drapi-webhook.fullname" . }}
+    namespace: {{ .Release.Namespace }}
+---
+# Delegate authentication/authorization of incoming requests to the API server.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "drapi-webhook.fullname" . }}:auth-delegator
+  labels:
+    {{- include "drapi-webhook.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:auth-delegator
+subjects:
+  - apiGroup: ""
+    kind: ServiceAccount
+    name: {{ include "drapi-webhook.fullname" . }}
+    namespace: {{ .Release.Namespace }}
+---
+# The webhook library watches flowcontrol resources (API priority and fairness).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "drapi-webhook.fullname" . }}:flowcontrol
+  labels:
+    {{- include "drapi-webhook.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [flowcontrol.apiserver.k8s.io]
+    resources: [prioritylevelconfigurations, flowschemas]
+    verbs: [list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "drapi-webhook.fullname" . }}:flowcontrol
+  labels:
+    {{- include "drapi-webhook.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ include "drapi-webhook.fullname" . }}:flowcontrol
+subjects:
+  - apiGroup: ""
+    kind: ServiceAccount
+    name: {{ include "drapi-webhook.fullname" . }}
+    namespace: {{ .Release.Namespace }}
+---
+# Allow cert-manager to call the solver.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "drapi-webhook.fullname" . }}:domain-solver
+  labels:
+    {{- include "drapi-webhook.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [{{ .Values.groupName | quote }}]
+    resources: ["*"]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "drapi-webhook.fullname" . }}:domain-solver
+  labels:
+    {{- include "drapi-webhook.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ include "drapi-webhook.fullname" . }}:domain-solver
+subjects:
+  - apiGroup: ""
+    kind: ServiceAccount
+    name: {{ .Values.certManager.serviceAccountName }}
+    namespace: {{ .Values.certManager.namespace }}
+{{- /* Secret access only in the namespaces that hold API keys. */}}
+{{- $namespaces := uniq (concat (list .Release.Namespace .Values.certManager.namespace) .Values.secretNamespaces) }}
+{{- range $ns := $namespaces }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "drapi-webhook.fullname" $ }}:secret-reader
+  namespace: {{ $ns }}
+  labels:
+    {{- include "drapi-webhook.labels" $ | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "drapi-webhook.fullname" $ }}:secret-reader
+  namespace: {{ $ns }}
+  labels:
+    {{- include "drapi-webhook.labels" $ | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "drapi-webhook.fullname" $ }}:secret-reader
+subjects:
+  - apiGroup: ""
+    kind: ServiceAccount
+    name: {{ include "drapi-webhook.fullname" $ }}
+    namespace: {{ $.Release.Namespace }}
+{{- end }}

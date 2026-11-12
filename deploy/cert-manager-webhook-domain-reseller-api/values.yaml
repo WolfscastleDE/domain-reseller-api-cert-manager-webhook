@@ -1,0 +1,52 @@
+# API group the webhook serves. Must match spec.acme.solvers[].dns01.webhook.groupName
+# in your Issuer/ClusterIssuer. Only change it if you run several instances.
+groupName: acme.domain-reseller-api.de
+
+certManager:
+  namespace: cert-manager
+  serviceAccountName: cert-manager
+
+image:
+  repository: ghcr.io/wolfcastlede/cert-manager-webhook-domain-reseller-api
+  # Defaults to the chart's appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+replicaCount: 1
+
+# Namespaces the webhook may read API key Secrets from. The release namespace
+# is always included. For a ClusterIssuer the Secret lives in cert-manager's
+# cluster resource namespace (usually "cert-manager"); for a namespaced Issuer
+# it lives in the Issuer's namespace — add those namespaces here.
+secretNamespaces: []
+
+service:
+  type: ClusterIP
+  port: 443
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 128Mi
+
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+podAnnotations: {}
