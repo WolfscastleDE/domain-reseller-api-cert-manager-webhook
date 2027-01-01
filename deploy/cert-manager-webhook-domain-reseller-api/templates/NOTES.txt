@@ -17,4 +17,4 @@ The Domain Reseller API DNS-01 webhook is installed (group {{ .Values.groupName 
                name: domain-reseller-api
                key: api-key
 
-Docs: https://github.com/WolfcastleDE/domain-reseller-api-cert-manager-webhook
+Docs: https://github.com/WolfscastleDE/domain-reseller-api-cert-manager-webhook

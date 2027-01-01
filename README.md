@@ -40,7 +40,7 @@ Deutsche Anleitung: [weiter unten](#deutsch).
 
 ```sh
 helm install cert-manager-webhook-domain-reseller-api \
-  oci://ghcr.io/wolfcastlede/charts/cert-manager-webhook-domain-reseller-api \
+  oci://ghcr.io/wolfscastlede/charts/cert-manager-webhook-domain-reseller-api \
   --namespace cert-manager
 ```
 
@@ -55,7 +55,7 @@ Install it into the namespace cert-manager runs in. Important values:
 
 ### Without Helm
 
-Every [release](https://github.com/WolfcastleDE/domain-reseller-api-cert-manager-webhook/releases/latest)
+Every [release](https://github.com/WolfscastleDE/domain-reseller-api-cert-manager-webhook/releases/latest)
 ships `cert-manager-webhook-domain-reseller-api-<version>.yaml`, rendered for the
 `cert-manager` namespace:
 
@@ -137,7 +137,7 @@ read Secrets there:
 
 ```sh
 helm upgrade cert-manager-webhook-domain-reseller-api \
-  oci://ghcr.io/wolfcastlede/charts/cert-manager-webhook-domain-reseller-api \
+  oci://ghcr.io/wolfscastlede/charts/cert-manager-webhook-domain-reseller-api \
   --namespace cert-manager --reuse-values --set 'secretNamespaces={team-a}'
 ```
 
@@ -203,8 +203,8 @@ TEST_ZONE_NAME=example.com. DRAPI_API_KEY=drapi_xxx make test-conformance
 
 Releases are cut automatically from `main` using conventional commits
 (`feat:` → minor, `fix:` → patch); each release publishes the image to
-`ghcr.io/wolfcastlede/cert-manager-webhook-domain-reseller-api`, the chart to
-`oci://ghcr.io/wolfcastlede/charts` and the static manifest as a release asset.
+`ghcr.io/wolfscastlede/cert-manager-webhook-domain-reseller-api`, the chart to
+`oci://ghcr.io/wolfscastlede/charts` and the static manifest as a release asset.
 
 ## License
 
@@ -229,7 +229,7 @@ landen aber nicht im öffentlichen DNS und lassen sich deshalb nicht validieren.
 
 ```sh
 helm install cert-manager-webhook-domain-reseller-api \
-  oci://ghcr.io/wolfcastlede/charts/cert-manager-webhook-domain-reseller-api \
+  oci://ghcr.io/wolfscastlede/charts/cert-manager-webhook-domain-reseller-api \
   --namespace cert-manager
 
 kubectl -n cert-manager create secret generic domain-reseller-api \
@@ -246,5 +246,5 @@ CNAME von `_acme-challenge.kunde.de` auf eine eigene Zone hier und
 [CNAME-Delegation](#domains-with-dns-elsewhere-cname-delegation)).
 
 Ohne Helm: das YAML-Manifest aus dem
-[neuesten Release](https://github.com/WolfcastleDE/domain-reseller-api-cert-manager-webhook/releases/latest)
+[neuesten Release](https://github.com/WolfscastleDE/domain-reseller-api-cert-manager-webhook/releases/latest)
 per `kubectl apply -f` einspielen.

@@ -14,8 +14,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE: ghcr.io/wolfcastlede/cert-manager-webhook-domain-reseller-api
-  CHART_REPO: oci://ghcr.io/wolfcastlede/charts
+  IMAGE: ghcr.io/wolfscastlede/cert-manager-webhook-domain-reseller-api
+  CHART_REPO: oci://ghcr.io/wolfscastlede/charts
   CHART_DIR: deploy/cert-manager-webhook-domain-reseller-api
 
 jobs:
