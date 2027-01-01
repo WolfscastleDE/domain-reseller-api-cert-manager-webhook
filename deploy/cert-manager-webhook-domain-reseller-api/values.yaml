@@ -7,7 +7,7 @@ certManager:
   serviceAccountName: cert-manager
 
 image:
-  repository: ghcr.io/wolfcastlede/cert-manager-webhook-domain-reseller-api
+  repository: ghcr.io/wolfscastlede/cert-manager-webhook-domain-reseller-api
   # Defaults to the chart's appVersion.
   tag: ""
   pullPolicy: IfNotPresent

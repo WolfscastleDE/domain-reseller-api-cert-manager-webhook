@@ -1,5 +1,5 @@
 GO        ?= go
-IMAGE     ?= ghcr.io/wolfcastlede/cert-manager-webhook-domain-reseller-api
+IMAGE     ?= ghcr.io/wolfscastlede/cert-manager-webhook-domain-reseller-api
 VERSION   ?= dev
 CHART     := deploy/cert-manager-webhook-domain-reseller-api
 OUT       := _out

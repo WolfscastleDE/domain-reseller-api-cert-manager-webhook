@@ -7,7 +7,7 @@ version: 0.0.0
 appVersion: "0.0.0"
 home: https://domain-reseller-api.de/integrationen
 sources:
-  - https://github.com/WolfcastleDE/domain-reseller-api-cert-manager-webhook
+  - https://github.com/WolfscastleDE/domain-reseller-api-cert-manager-webhook
 keywords: [cert-manager, acme, dns01, letsencrypt, webhook]
 maintainers:
   - name: Wolfscastle
